@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cell Tower Tracker - Crowdsourced Network Mapping</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📡 Cell Tower Tracker</h1>
+            <p>Crowdsourced cellular network mapping and tracking</p>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <button class="nav-btn active" data-view="map">Map View</button>
+            <button class="nav-btn" data-view="contribute">Contribute</button>
+            <button class="nav-btn" data-view="list">Tower List</button>
+            <button class="nav-btn" data-view="stats">Statistics</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Map View -->
+        <section id="map-view" class="view active">
+            <div class="controls">
+                <div class="filter-group">
+                    <label for="network-filter">Network:</label>
+                    <select id="network-filter">
+                        <option value="">All Networks</option>
+                        <option value="T-Mobile">T-Mobile</option>
+                        <option value="AT&T">AT&T</option>
+                        <option value="Verizon">Verizon</option>
+                        <option value="Sprint">Sprint</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="tech-filter">Technology:</label>
+                    <select id="tech-filter">
+                        <option value="">All Technologies</option>
+                        <option value="5G">5G</option>
+                        <option value="LTE">LTE</option>
+                        <option value="4G">4G</option>
+                        <option value="3G">3G</option>
+                    </select>
+                </div>
+                <button id="apply-filters" class="btn btn-primary">Apply Filters</button>
+                <button id="clear-filters" class="btn">Clear Filters</button>
+            </div>
+            <div id="map"></div>
+        </section>
+
+        <!-- Contribute View -->
+        <section id="contribute-view" class="view">
+            <h2>Contribute Tower Data</h2>
+            <p class="info-text">Help us build a comprehensive database of cell towers. Click on the map to set location or enter coordinates manually.</p>
+
+            <form id="contribute-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="latitude">Latitude *</label>
+                        <input type="number" id="latitude" step="any" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="longitude">Longitude *</label>
+                        <input type="number" id="longitude" step="any" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="network">Network</label>
+                        <select id="network">
+                            <option value="">Select Network</option>
+                            <option value="T-Mobile">T-Mobile</option>
+                            <option value="AT&T">AT&T</option>
+                            <option value="Verizon">Verizon</option>
+                            <option value="Sprint">Sprint</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="technology">Technology</label>
+                        <select id="technology">
+                            <option value="">Select Technology</option>
+                            <option value="5G">5G</option>
+                            <option value="LTE">LTE</option>
+                            <option value="4G">4G</option>
+                            <option value="3G">3G</option>
+                            <option value="2G">2G</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="cell-id">Cell ID</label>
+                        <input type="text" id="cell-id">
+                    </div>
+                    <div class="form-group">
+                        <label for="lac">LAC</label>
+                        <input type="text" id="lac">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="mcc">MCC</label>
+                        <input type="text" id="mcc" placeholder="e.g., 310">
+                    </div>
+                    <div class="form-group">
+                        <label for="mnc">MNC</label>
+                        <input type="text" id="mnc" placeholder="e.g., 260">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="signal-strength">Signal Strength (dBm)</label>
+                        <input type="number" id="signal-strength" placeholder="e.g., -75">
+                    </div>
+                    <div class="form-group">
+                        <label for="frequency">Frequency</label>
+                        <input type="text" id="frequency" placeholder="e.g., 1900 MHz">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address/Location</label>
+                    <input type="text" id="address" placeholder="Approximate address or landmark">
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" rows="3" placeholder="Additional information about this tower"></textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="contributor-name">Your Name (Optional)</label>
+                        <input type="text" id="contributor-name">
+                    </div>
+                    <div class="form-group">
+                        <label for="contributor-email">Your Email (Optional)</label>
+                        <input type="email" id="contributor-email">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Submit Tower Data</button>
+                    <button type="button" id="pick-location" class="btn">Pick Location on Map</button>
+                    <button type="reset" class="btn">Reset Form</button>
+                </div>
+            </form>
+
+            <div id="contribute-map" style="height: 400px; margin-top: 20px;"></div>
+        </section>
+
+        <!-- Tower List View -->
+        <section id="list-view" class="view">
+            <h2>Tower Database</h2>
+            <div id="tower-count" class="info-text"></div>
+            <div class="table-container">
+                <table id="tower-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Network</th>
+                            <th>Technology</th>
+                            <th>Cell ID</th>
+                            <th>Location</th>
+                            <th>Signal</th>
+                            <th>Frequency</th>
+                            <th>Source</th>
+                            <th>Date Added</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tower-list">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Statistics View -->
+        <section id="stats-view" class="view">
+            <h2>Network Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Towers</h3>
+                    <div class="stat-value" id="total-towers">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Networks</h3>
+                    <div id="network-stats"></div>
+                </div>
+                <div class="stat-card">
+                    <h3>Technologies</h3>
+                    <div id="tech-stats"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Cell Tower Tracker | Crowdsourced Network Mapping</p>
+            <p>Data contributed by users and sourced from public databases</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
