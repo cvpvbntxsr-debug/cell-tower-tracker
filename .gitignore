@@ -3,3 +3,13 @@ node_modules/
 *.db
 *.log
 .DS_Store
+
+# Netlify
+.netlify/
+
+# Local development
+.cache/
+
+# Old server files (keeping for reference, but not used in Netlify deployment)
+server.js.old
+scraper.js.old
